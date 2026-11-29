@@ -59,6 +59,17 @@ pre-commit-run: tools ## Run pre-commit hooks on all files
 pre-commit-update: tools ## Update pre-commit hooks to latest versions
 	pre-commit autoupdate
 
+.PHONY: test
+test: ## Run all chart regression tests
+	@set -e; for test_script in hack/tests/test-*.sh; do \
+		[ -f "$$test_script" ] || continue; \
+		"$$test_script"; \
+	done
+
 .PHONY: test-autoscaling
 test-autoscaling: ## Check replica ownership for autoscaled workloads
 	hack/tests/test-autoscaling-replicas.sh
+
+.PHONY: test-generate
+test-generate: ## Check that example generation propagates Helm errors
+	hack/tests/test-generate-example-output.sh

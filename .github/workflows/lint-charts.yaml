@@ -50,10 +50,7 @@ jobs:
         run: make lint
 
       - name: Run chart regression tests
-        run: |
-          for test_script in hack/tests/test-*.sh; do
-            bash "$test_script"
-          done
+        run: make test
 
       - name: Run make verify
         run: make verify
