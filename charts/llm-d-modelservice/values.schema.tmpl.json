@@ -4,7 +4,7 @@
   "properties": {
     "accelerator": {
       "additionalProperties": false,
-      "description": " Supported types: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom",
+      "description": " Supported types: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom, neuron",
       "properties": {
         "dra": {
           "default": false,
@@ -355,6 +355,11 @@
               "title": "intel-xe",
               "type": "string"
             },
+            "neuron": {
+              "default": "aws.amazon.com/neuron",
+              "title": "neuron",
+              "type": "string"
+            },
             "nvidia": {
               "default": "nvidia.com/gpu",
               "title": "nvidia",
@@ -440,9 +445,9 @@
           "type": "boolean"
         },
         "initContainers": {
-          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema Additional init containers to run before the main containers These will be added alongside the routing proxy init container (if enabled)",
+          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema Additional init containers to run before the main containers These will be added alongside the routing proxy init container (if enabled)",
           "items": {
-            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
             "required": []
           },
           "title": "initContainers",
@@ -557,7 +562,7 @@
           "type": "integer"
         },
         "resourceClaims": {
-          "description": "   # Optional: Override global accelerator configuration for decode pods   # When not specified, falls back to global accelerator settings    # Override accelerator type for decode pods   # Supported: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom   type: nvidia    # Override DRA (Dynamic Resource Allocation) mode for decode pods   # When not specified, falls back to accelerator.dra   dra: false @schema type: array items:   type: object   required: [name, resourceClaimTemplateName]   properties:     name:       type: string     resourceClaimTemplateName:       type: string @schema Additional resource claims for non-accelerator resources (e.g., IMEX channels) These will be merged with accelerator claims when accelerator.dra is enabled",
+          "description": "   # Optional: Override global accelerator configuration for decode pods   # When not specified, falls back to global accelerator settings    # Override accelerator type for decode pods   # Supported: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom, neuron   type: nvidia    # Override DRA (Dynamic Resource Allocation) mode for decode pods   # When not specified, falls back to accelerator.dra   dra: false @schema type: array items:   type: object   required: [name, resourceClaimTemplateName]   properties:     name:       type: string     resourceClaimTemplateName:       type: string @schema Additional resource claims for non-accelerator resources (e.g., IMEX channels) These will be merged with accelerator claims when accelerator.dra is enabled",
           "items": {
             "properties": {
               "name": {
@@ -651,9 +656,9 @@
           "type": "boolean"
         },
         "initContainers": {
-          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema User-provided init containers. The routing proxy is never added to this list.",
+          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema User-provided init containers. The routing proxy is never added to this list.",
           "items": {
-            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
             "required": []
           },
           "title": "initContainers",
@@ -824,6 +829,17 @@
           "title": "authSecretName",
           "type": "string"
         },
+        "imagePullPolicy": {
+          "default": "Always",
+          "description": " type: string enum: [Always,IfNotPresent,Never] @schema Pull policy of the oci:// model image volume.",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ],
+          "title": "imagePullPolicy",
+          "type": "string"
+        },
         "labels": {
           "additionalProperties": true,
           "description": " These should match the labels of any associated InferencePool In addition, the label llm-d.ai/role will be added with the value 'prefill', 'decode', or 'encode' depending on the role of the pod. @schema type: object additionalProperties: true @schema",
@@ -864,7 +880,7 @@
         },
         "uri": {
           "default": "hf://{{ .Values.modelArtifacts.name }}",
-          "description": "   hf://model/name - model as defined on Hugging Face   pvc://pvc_name/path/to/model - model on existing persistant storage volume   oci:// not yet supported",
+          "description": "   hf://model/name - model as defined on Hugging Face   pvc://pvc_name/path/to/model - model on existing persistant storage volume   oci://image/reference[::/path/to/model] - model inside an OCI image, mounted as an image volume",
           "required": [],
           "title": "uri"
         }
@@ -933,9 +949,9 @@
           "type": "boolean"
         },
         "initContainers": {
-          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema Additional init containers to run before the main containers",
+          "description": " type: array items:   $ref: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container @schema Additional init containers to run before the main containers",
           "items": {
-            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.37.2/_definitions.json#/definitions/io.k8s.api.core.v1.Container",
             "required": []
           },
           "title": "initContainers",
@@ -1050,7 +1066,7 @@
           "type": "integer"
         },
         "resourceClaims": {
-          "description": "   # Optional: Override global accelerator configuration for prefill pods   # When not specified, falls back to global accelerator settings    # Override accelerator type for prefill pods   # Supported: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom   type: intel-gaudi    # Override DRA (Dynamic Resource Allocation) mode for prefill pods   # When not specified, falls back to accelerator.dra   dra: false @schema type: array items:   type: object   required: [name, resourceClaimTemplateName]   properties:     name:       type: string     resourceClaimTemplateName:       type: string @schema Additional resource claims for non-accelerator resources (e.g., IMEX channels) These will be merged with accelerator claims when accelerator.dra is enabled",
+          "description": "   # Optional: Override global accelerator configuration for prefill pods   # When not specified, falls back to global accelerator settings    # Override accelerator type for prefill pods   # Supported: nvidia, intel-i915, intel-xe, intel-gaudi, amd, google, cpu, rebellions-atom, neuron   type: intel-gaudi    # Override DRA (Dynamic Resource Allocation) mode for prefill pods   # When not specified, falls back to accelerator.dra   dra: false @schema type: array items:   type: object   required: [name, resourceClaimTemplateName]   properties:     name:       type: string     resourceClaimTemplateName:       type: string @schema Additional resource claims for non-accelerator resources (e.g., IMEX channels) These will be merged with accelerator claims when accelerator.dra is enabled",
           "items": {
             "properties": {
               "name": {
