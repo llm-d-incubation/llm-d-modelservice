@@ -70,6 +70,10 @@ test: ## Run all chart regression tests
 test-autoscaling: ## Check replica ownership for autoscaled workloads
 	hack/tests/test-autoscaling-replicas.sh
 
+.PHONY: test-version
+test-version: ## Check chart version bumps with yq v4
+	hack/tests/test-increment-chart-version.sh
+
 .PHONY: test-generate
 test-generate: ## Check that example generation propagates Helm errors
 	hack/tests/test-generate-example-output.sh
