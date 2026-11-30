@@ -59,6 +59,10 @@ pre-commit-run: tools ## Run pre-commit hooks on all files
 pre-commit-update: tools ## Update pre-commit hooks to latest versions
 	pre-commit autoupdate
 
+.PHONY: test-version
+test-version: ## Check chart version bumps with yq v4
+	hack/tests/test-increment-chart-version.sh
+
 .PHONY: test-generate
 test-generate: ## Check that example generation propagates Helm errors
 	hack/tests/test-generate-example-output.sh
