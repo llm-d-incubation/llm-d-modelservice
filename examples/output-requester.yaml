@@ -6,7 +6,7 @@ kind: ServiceAccount
 metadata:
   name: requester-llm-d-modelservice
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 ---
@@ -25,12 +25,16 @@ spec:
       labels:
         app: dp-app
       annotations:
-        dual-pod.llm-d.ai/admin-port: "8081"
-        dual-pod.llm-d.ai/server-patch: |
+        dual-pods.llm-d.ai/admin-port: "8081"
+        dual-pods.llm-d.ai/server-patch: |
           metadata:
-            labels: {"model-reg": "opt-125m",
-              "model-repo": "facebook",
-              "app": null}
+            labels:
+              llm-d.ai/inference-serving: "true"
+              llm-d.ai/model: facebook-opt-125m
+              llm-d.ai/role: decode
+              model-reg: "opt-125m"
+              model-repo: "facebook"
+              app: null
           spec:
             initContainers:
             - name: routing-proxy
@@ -52,7 +56,8 @@ spec:
                 allowPrivilegeEscalation: false
                 runAsNonRoot: true
             containers:
-              - name: vllm
+              - $patch: replace
+              - name: inference-server
                 image: ghcr.io/llm-d/llm-d-cuda:latest
                 
                 command: ["vllm", "serve"]
@@ -65,6 +70,7 @@ spec:
                   
                   
                   - --enforce-eager
+                  - --enable-sleep-mode
                   - --kv-transfer-config
                   - '{"kv_connector":"NixlConnector", "kv_role":"kv_both"}'
                 env:
@@ -80,6 +86,8 @@ spec:
                   value: "5600"
                 - name: VLLM_LOGGING_LEVEL
                   value: DEBUG
+                - name: VLLM_SERVER_DEV_MODE
+                  value: "1"
                 - name: DP_SIZE
                   value: "1"
                 - name: TP_SIZE
@@ -95,6 +103,11 @@ spec:
                   protocol: TCP
                 - containerPort: 5600
                   protocol: TCP
+                readinessProbe:
+                  httpGet:
+                    path: /health
+                    port: 8200
+                  periodSeconds: 5
                 resources:
                   limits:
                     cpu: "16"
@@ -108,6 +121,13 @@ spec:
                 volumeMounts:
                   - name: model-storage
                     mountPath: /model-cache
+            volumes:
+              - emptyDir: {}
+                name: metrics-volume
+              - name: model-storage
+                emptyDir:
+                  sizeLimit: 20Gi
+              
     spec:
       containers:
         - name: inference-server
@@ -145,7 +165,7 @@ kind: Deployment
 metadata:
   name: requester-llm-d-modelservice-prefill
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
