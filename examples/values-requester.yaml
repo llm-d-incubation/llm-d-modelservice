@@ -46,12 +46,17 @@ requester:
 decode:
   create: true
   replicas: 1
+  # With the requester enabled, the first decode container becomes the
+  # "inference-server" container of the server-providing Pod. The fma
+  # dual-pods controller finds vLLM through its readinessProbe and puts it
+  # to sleep when the requester goes away.
   containers:
     - name: "vllm"
       image: "ghcr.io/llm-d/llm-d-cuda:latest"
       modelCommand: vllmServe
       args:
         - "--enforce-eager"
+        - "--enable-sleep-mode"
         - "--kv-transfer-config"
         - '{"kv_connector":"NixlConnector", "kv_role":"kv_both"}'
       env:
@@ -67,11 +72,18 @@ decode:
           value: "5600"
         - name: VLLM_LOGGING_LEVEL
           value: DEBUG
+        - name: VLLM_SERVER_DEV_MODE
+          value: "1"
       ports:
         - containerPort: 8200 # from routing.proxy.targetPort
           protocol: TCP
         - containerPort: 5600 # NIXL side channel
           protocol: TCP
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 8200 # from routing.proxy.targetPort
+        periodSeconds: 5
       resources:
         limits:
           memory: 16Gi

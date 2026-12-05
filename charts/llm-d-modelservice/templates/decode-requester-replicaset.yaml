@@ -15,14 +15,17 @@ spec:
       labels:
         app: dp-app
       annotations:
-        dual-pod.llm-d.ai/admin-port: "{{ .Values.requester.adminPort }}"
-        dual-pod.llm-d.ai/server-patch: |
+        {{- /* The fma dual-pods controller reads the dual-pods.llm-d.ai annotations. */}}
+        dual-pods.llm-d.ai/admin-port: "{{ .Values.requester.adminPort }}"
+        dual-pods.llm-d.ai/server-patch: |
           metadata:
-            labels: {
-              {{- $modelParts := split "/" .Values.modelArtifacts.name -}}
-              "model-reg": {{ index $modelParts._1 | quote }},
-              "model-repo": {{ index $modelParts._0 | quote }},
-              "app": null}
+            labels:
+              {{- /* The labels the InferencePool selects go on the server-providing Pod. */}}
+              {{- include "llm-d-modelservice.decodelabels" . | nindent 14 }}
+              {{- $modelParts := split "/" .Values.modelArtifacts.name }}
+              model-reg: {{ index $modelParts._1 | quote }}
+              model-repo: {{ index $modelParts._0 | quote }}
+              app: null
           spec:
             {{- if or (.Values.decode.initContainers) (eq .Values.routing.proxy.enabled true) }}
             initContainers:
@@ -33,9 +36,20 @@ spec:
             {{- end }}
             {{- with .Values.decode.containers }}
             containers:
-              {{- range . }}
-              {{- (include "llm-d-modelservice.container" (dict "role" "decode" "container" . "parallelism" $.Values.decode.parallelism "Values" $.Values "Release" $.Release "Chart" $.Chart "pdSpec" $.Values.decode)) | nindent 14 }}
+              {{- /* Replace the requester's containers rather than merging into them. */}}
+              - $patch: replace
+              {{- range $i, $container := . }}
+              {{- /* The controller runs the inference server in the container named inference-server. */}}
+              {{- if eq $i 0 }}
+              {{- $container = merge (dict "name" "inference-server") (deepCopy $container) }}
               {{- end }}
+              {{- (include "llm-d-modelservice.container" (dict "role" "decode" "container" $container "parallelism" $.Values.decode.parallelism "Values" $.Values "Release" $.Release "Chart" $.Chart "pdSpec" $.Values.decode)) | nindent 14 }}
+              {{- end }}
+            {{- end }}
+            {{- /* same volumes as the decode Deployment pods (llm-d-modelservice.modelPod) */}}
+            {{- with include "llm-d-modelservice.pdVolumes" (dict "pdSpec" .Values.decode "Values" .Values) }}
+            volumes:
+              {{- . | nindent 14 }}
             {{- end }}
     spec:
       containers:

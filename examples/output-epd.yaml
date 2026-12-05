@@ -6,7 +6,7 @@ kind: ServiceAccount
 metadata:
   name: epd-llm-d-modelservice
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 ---
@@ -16,7 +16,7 @@ kind: Deployment
 metadata:
   name: epd-llm-d-modelservice-decode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -59,11 +59,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       
       containers:
         - name: vllm
@@ -129,7 +127,7 @@ kind: Deployment
 metadata:
   name: epd-llm-d-modelservice-encode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -152,11 +150,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       
       containers:
         - name: vllm
@@ -214,7 +210,7 @@ kind: Deployment
 metadata:
   name: epd-llm-d-modelservice-prefill
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.8
+    helm.sh/chart: llm-d-modelservice-v0.5.9
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -237,11 +233,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       
       containers:
         - name: vllm
