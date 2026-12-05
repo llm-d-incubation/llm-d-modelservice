@@ -46,20 +46,10 @@ spec:
               {{- (include "llm-d-modelservice.container" (dict "role" "decode" "container" $container "parallelism" $.Values.decode.parallelism "Values" $.Values "Release" $.Release "Chart" $.Chart "pdSpec" $.Values.decode)) | nindent 14 }}
               {{- end }}
             {{- end }}
-            {{- $hasModelVolume := false }}
-            {{- range .Values.decode.containers }}
-            {{- if .mountModelVolume }}
-            {{- $hasModelVolume = true }}
-            {{- end }}
-            {{- end }}
-            {{- if or .Values.decode.volumes $hasModelVolume }}
+            {{- /* same volumes as the decode Deployment pods (llm-d-modelservice.modelPod) */}}
+            {{- with include "llm-d-modelservice.pdVolumes" (dict "pdSpec" .Values.decode "Values" .Values) }}
             volumes:
-            {{- with .Values.decode.volumes }}
-              {{- toYaml . | nindent 14 }}
-            {{- end }}
-            {{- if $hasModelVolume }}
-              {{- include "llm-d-modelservice.mountModelVolumeVolumes" .Values.modelArtifacts | nindent 14 }}
-            {{- end }}
+              {{- . | nindent 14 }}
             {{- end }}
     spec:
       containers:

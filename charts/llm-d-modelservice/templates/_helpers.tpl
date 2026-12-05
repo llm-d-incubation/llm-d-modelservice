@@ -442,6 +442,29 @@ volumeMounts:
 {{- end }}
 
 {{/*
+Volume list items for the pods of a pdSpec: the user supplied pdSpec.volumes plus
+the model-storage volume when at least one container has mountModelVolume: true.
+Renders nothing when there are no volumes.
+context is a dict with keys pdSpec and Values
+*/}}
+{{- define "llm-d-modelservice.pdVolumes" -}}
+{{- $items := list }}
+{{- with .pdSpec.volumes }}
+{{- $items = append $items (toYaml .) }}
+{{- end }}
+{{- $hasModelVolume := false }}
+{{- range .pdSpec.containers }}
+{{- if .mountModelVolume }}
+{{- $hasModelVolume = true }}
+{{- end }}
+{{- end }}
+{{- if $hasModelVolume }}
+{{- $items = append $items (include "llm-d-modelservice.mountModelVolumeVolumes" .Values.modelArtifacts | trim) }}
+{{- end }}
+{{- join "\n" $items }}
+{{- end }}
+
+{{/*
 Pod elements of deployment/lws spec template
 context is a pdSpec
 */}}
@@ -472,18 +495,8 @@ context is a pdSpec
   {{- end -}}
   {{- /* define volume for the pd pod. Create a volume depending on the model artifact uri type */}}
   volumes:
-  {{- if or .pdSpec.volumes }}
-    {{- toYaml .pdSpec.volumes | nindent 4 }}
-  {{- end -}}
-  {{- /* create volume if at least one of the containers in pdSpec has mountModelVolume: true */ -}}
-  {{- $hasModelVolume := false }}
-  {{- range .pdSpec.containers }}
-    {{- if .mountModelVolume }}
-      {{- $hasModelVolume = true }}
-    {{- end -}}
-  {{- end -}}
-  {{- if $hasModelVolume }}
-  {{ include "llm-d-modelservice.mountModelVolumeVolumes" .Values.modelArtifacts | nindent 4}}
+  {{- with include "llm-d-modelservice.pdVolumes" . }}
+    {{- . | nindent 4 }}
   {{- end -}}
   {{- /* Add resourceClaims for DRA (new and old API) */}}
   {{- include "llm-d-modelservice.podResourceClaims" . | nindent 2 }}

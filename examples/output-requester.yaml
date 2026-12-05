@@ -127,7 +127,6 @@ spec:
               - name: model-storage
                 emptyDir:
                   sizeLimit: 20Gi
-              
     spec:
       containers:
         - name: inference-server
@@ -188,11 +187,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       
       containers:
         - name: vllm

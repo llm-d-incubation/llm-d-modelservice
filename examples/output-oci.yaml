@@ -58,8 +58,6 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
-        
         - name: model-storage
           image:
             reference: quay.io/redhat-ai-services/modelcar-catalog:qwen3-4b
@@ -151,8 +149,6 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
-        
         - name: model-storage
           image:
             reference: quay.io/redhat-ai-services/modelcar-catalog:qwen3-4b

@@ -58,11 +58,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       resourceClaims:
         - name: llm-d-imex-channel-0
           resourceClaimTemplateName: llm-d-imex-channel-0
@@ -155,11 +153,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 20Gi
-        
       resourceClaims:
         - name: llm-d-imex-channel-0
           resourceClaimTemplateName: llm-d-imex-channel-0

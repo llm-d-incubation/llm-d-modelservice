@@ -58,7 +58,6 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           persistentVolumeClaim:
             claimName: pvc-name
@@ -152,7 +151,6 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           persistentVolumeClaim:
             claimName: pvc-name

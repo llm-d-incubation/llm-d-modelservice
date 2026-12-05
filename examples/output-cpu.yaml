@@ -58,11 +58,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 5Mi
-        
       
       containers:
         - name: vllm
@@ -129,11 +127,9 @@ spec:
       volumes:
         - emptyDir: {}
           name: metrics-volume
-      
         - name: model-storage
           emptyDir:
             sizeLimit: 5Mi
-        
       
       containers:
         - name: vllm
