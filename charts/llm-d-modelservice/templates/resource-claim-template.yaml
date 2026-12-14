@@ -26,13 +26,8 @@
       {{- $config := $configJson | fromJson -}}
 
       {{- if $config -}}
-        {{- /* Calculate template name */ -}}
-        {{- $templateName := "" -}}
-        {{- if hasKey $config "name" -}}
-          {{- $templateName = printf "%s-%s" $config.name $role.name -}}
-        {{- else -}}
-          {{- $templateName = printf "%s-%s-claim-template" $acceleratorType $role.name -}}
-        {{- end -}}
+        {{- /* Same helper as the pods' resourceClaimTemplateName */ -}}
+        {{- $templateName := include "llm-d-modelservice.acceleratorClaimTemplateName" (dict "Values" $.Values "role" $role.name "Release" $.Release "Chart" $.Chart) -}}
 
         {{- /* Calculate count */ -}}
         {{- $count := 1 -}}

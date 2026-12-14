@@ -66,6 +66,10 @@ false
 {{- $role := .role | default "" -}}
 {{- if hasKey .Values.accelerator.resourceClaimTemplates $acceleratorType -}}
   {{- $template := index .Values.accelerator.resourceClaimTemplates $acceleratorType -}}
+  {{- /* The chart creates this object, so scope its name to the release */ -}}
+  {{- if $template -}}
+    {{- printf "%s-" (include "llm-d-modelservice.fullname" .) -}}
+  {{- end -}}
   {{- if $role -}}
     {{- if $template.name -}}
       {{- printf "%s-%s" $template.name $role -}}
