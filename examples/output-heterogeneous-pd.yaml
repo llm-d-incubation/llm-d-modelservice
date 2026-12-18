@@ -6,7 +6,7 @@ kind: ServiceAccount
 metadata:
   name: heterogeneous-pd-llm-d-modelservice
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 ---
@@ -16,7 +16,7 @@ kind: Deployment
 metadata:
   name: heterogeneous-pd-llm-d-modelservice-decode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -63,7 +63,7 @@ spec:
             sizeLimit: 20Gi
       resourceClaims:
         - name: nvidia-decode-claim
-          resourceClaimTemplateName: nvidia-claim-template-decode
+          resourceClaimTemplateName: heterogeneous-pd-llm-d-modelservice-nvidia-claim-template-decode
       containers:
         - name: vllm
           image: ghcr.io/llm-d/llm-d:v0.2.0
@@ -130,7 +130,7 @@ kind: Deployment
 metadata:
   name: heterogeneous-pd-llm-d-modelservice-prefill
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -219,9 +219,9 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: nvidia-claim-template-decode
+  name: heterogeneous-pd-llm-d-modelservice-nvidia-claim-template-decode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
     llm-d.ai/role: decode

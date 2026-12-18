@@ -6,7 +6,7 @@ kind: ServiceAccount
 metadata:
   name: dra-llm-d-modelservice
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 ---
@@ -16,7 +16,7 @@ kind: Deployment
 metadata:
   name: dra-llm-d-modelservice-decode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -45,7 +45,7 @@ spec:
             readOnly: true
       resourceClaims:
         - name: intel-gaudi-decode-claim
-          resourceClaimTemplateName: intel-gaudi-claim-template-decode
+          resourceClaimTemplateName: dra-llm-d-modelservice-intel-gaudi-claim-template-decode
         - name: llm-d-existing-claim-sample
           resourceClaimTemplateName: llm-d-existing-claim-sample
       containers:
@@ -113,9 +113,9 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: intel-gaudi-claim-template-decode
+  name: dra-llm-d-modelservice-intel-gaudi-claim-template-decode
   labels:
-    helm.sh/chart: llm-d-modelservice-v0.5.9
+    helm.sh/chart: llm-d-modelservice-v0.5.10
     app.kubernetes.io/version: "v0.4.0"
     app.kubernetes.io/managed-by: Helm
     llm-d.ai/role: decode
