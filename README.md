@@ -117,7 +117,7 @@ routing:
     inferencePool: my-pool  # name of the InferencePool, in the same namespace
 ```
 
-- The chart does not create the InferencePool. If the name is wrong, the sidecar rejects every prefill target with `403`.
+- The chart does not create the InferencePool, which must be an `inference.networking.k8s.io/v1` InferencePool (the `inference.networking.x-k8s.io` alpha API is not supported). If the name is wrong, the sidecar rejects every prefill target with `403`.
 - The chart adds a `Role` and `RoleBinding` that let the model server service account list and watch InferencePools and pods in the namespace. All containers of a pod share that account, so the chart sets `automountServiceAccountToken: false` on the model server pods and mounts a token in the sidecar only. To keep a token in the other containers, set `automountServiceAccountToken: true` in `extraConfig` of `decode`, `prefill` or `encode`.
 - Each decode pod watches the InferencePool and its pods on the API server.
 - It is not supported with `requester.enable`.
