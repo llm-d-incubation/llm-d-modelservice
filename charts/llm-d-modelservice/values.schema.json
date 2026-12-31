@@ -5271,6 +5271,12 @@
                             "required": [],
                             "title": "ecConnector"
                         },
+                        "enableSSRFProtection": {
+                            "default": false,
+                            "description": "Accept only prefill and encode targets that are pods of `inferencePool` (`--enable-ssrf-protection`). Creates a Role to list and watch InferencePools and pods, and mounts a service account token in the sidecar only.",
+                            "title": "enableSSRFProtection",
+                            "type": "boolean"
+                        },
                         "enabled": {
                             "default": true,
                             "title": "enabled",
@@ -5284,6 +5290,12 @@
                         "imagePullPolicy": {
                             "default": "Always",
                             "title": "imagePullPolicy",
+                            "type": "string"
+                        },
+                        "inferencePool": {
+                            "default": "",
+                            "description": "Name of the InferencePool that selects these pods, in the same namespace. Required when `enableSSRFProtection` is true.",
+                            "title": "inferencePool",
                             "type": "string"
                         },
                         "kvConnector": {

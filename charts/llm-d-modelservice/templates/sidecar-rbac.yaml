@@ -1,0 +1,30 @@
+{{- if include "llm-d-modelservice.ssrfProtection" . -}}
+# Lets the routing sidecar read the InferencePool and its pods to build its allowlist
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "llm-d-modelservice.fullname" . }}-sidecar-allowlist
+  labels:
+    {{- include "llm-d-modelservice.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["inference.networking.k8s.io"]
+    resources: ["inferencepools"]
+    verbs: ["list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "llm-d-modelservice.fullname" . }}-sidecar-allowlist
+  labels:
+    {{- include "llm-d-modelservice.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "llm-d-modelservice.fullname" . }}-sidecar-allowlist
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "llm-d-modelservice.pdServiceAccountName" . }}
+{{- end }}

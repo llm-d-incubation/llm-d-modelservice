@@ -214,6 +214,18 @@ routing:
     # EC connector used by the decode routing sidecar. When empty, --ec-connector is omitted.
     ecConnector: ""
 
+    # @schema
+    # type: boolean
+    # @schema
+    # -- Accept only prefill and encode targets that are pods of `inferencePool` (`--enable-ssrf-protection`).
+    # Creates a Role to list and watch InferencePools and pods, and mounts a service account token in the sidecar only.
+    enableSSRFProtection: false
+    # @schema
+    # type: string
+    # @schema
+    # -- Name of the InferencePool that selects these pods, in the same namespace. Required when `enableSSRFProtection` is true.
+    inferencePool: ""
+
     # Boolean: adds the `--secure-proxy` flag to the routingSidecar with your chosen value.  Arg is ommitted by default for compatability with legacy sidecar images.
     secure: false
 

@@ -73,6 +73,8 @@ Below are the values you can set.
 | `routing.proxy.connector`              | Deprecated KV connector setting; use `routing.proxy.kvConnector` instead                                          | string          | `nixlv2`                                    |
 | `routing.proxy.kvConnector`            | KV connector passed to the decode routing sidecar; falls back to the deprecated `connector` field                 | string          | `""`                                     |
 | `routing.proxy.ecConnector`            | Optional EC connector passed to the decode routing sidecar                                                        | string          | `""`                                        |
+| `routing.proxy.enableSSRFProtection`   | Accept only prefill and encode targets that are pods of `routing.proxy.inferencePool`. See [SSRF protection](#ssrf-protection). | bool            | `false`                                     |
+| `routing.proxy.inferencePool`          | Name of the InferencePool that selects the model server pods. Required when `enableSSRFProtection` is true.       | string          | `""`                                        |
 | `routing.proxy.debugLevel`             | Debug level of the routing proxy                                                                                  | int             | 5                                           |
 | `routing.proxy.parentRefs[*].name`     | The name of the inference gateway                                                                                 | string          | N/A                                         |
 | `decode.create`                        | If true, creates decode Deployment or LeaderWorkerSet                                                             | List            | `true`                                      |
@@ -103,6 +105,24 @@ Below are the values you can set.
 | `accelerator.dra`                      | Enable Dynamic Resource Allocation (DRA) for accelerators. When true, uses ResourceClaimTemplates instead of device plugins | bool            | `false`                                     |
 | `accelerator.resourceClaimTemplates`   | Map of accelerator types to ResourceClaimTemplate definitions for DRA mode                                        | map             | See values.yaml                             |
 | `extraObjects`                         | Additional Kubernetes objects to be deployed alongside the main application                                       | List            | []                                          |
+
+### SSRF Protection
+
+The routing sidecar in a decode pod sends requests to the prefill and encode addresses in the request headers. By default it does not check them, so a client that reaches the sidecar without going through the Endpoint Picker (EPP) can choose the address. To accept only pods of the InferencePool, on the pool's target ports:
+
+```yaml
+routing:
+  proxy:
+    enableSSRFProtection: true
+    inferencePool: my-pool  # name of the InferencePool, in the same namespace
+```
+
+- The chart does not create the InferencePool. If the name is wrong, the sidecar rejects every prefill target with `403`.
+- The chart adds a `Role` and `RoleBinding` that let the model server service account list and watch InferencePools and pods in the namespace. All containers of a pod share that account, so the chart sets `automountServiceAccountToken: false` on the model server pods and mounts a token in the sidecar only. To keep a token in the other containers, set `automountServiceAccountToken: true` in `extraConfig` of `decode`, `prefill` or `encode`.
+- Each decode pod watches the InferencePool and its pods on the API server.
+- It is not supported with `requester.enable`.
+
+See [SSRF Protection](https://github.com/llm-d/llm-d-router/blob/main/docs/disaggregation.md#ssrf-protection) in the llm-d-router docs, which also shows a `NetworkPolicy` for the sidecar port.
 
 ### Accelerator Resource Configuration
 
